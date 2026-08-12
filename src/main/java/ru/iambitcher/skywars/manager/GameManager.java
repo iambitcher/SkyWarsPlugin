@@ -18,6 +18,8 @@ public class GameManager {
 
     // in-memory list of games by id
     private final Map<String, Game> games = new HashMap<>();
+    // mapping of player -> game id
+    private final Map<UUID, String> playerGameMap = new HashMap<>();
 
     public GameManager(Main plugin, ArenaManager arenaManager, PlayerManager playerManager, ProxyManager proxyManager) {
         this.plugin = plugin;
@@ -27,7 +29,7 @@ public class GameManager {
     }
 
     public Game createGame(String arenaName) {
-        String id = UUID.randomUUID().toString().substring(0, 8);
+        String id = java.util.UUID.randomUUID().toString().substring(0, 8);
         Game game = new Game(plugin, id, arenaName);
         games.put(id, game);
         plugin.getLogger().info("Created game " + id + " for arena " + arenaName);
@@ -60,6 +62,7 @@ public class GameManager {
         if (g != null) {
             g.addPlayer(player);
             playerManager.addPlayer(player);
+            playerGameMap.put(player.getUniqueId(), gameId);
         }
     }
 
@@ -68,6 +71,13 @@ public class GameManager {
         if (g != null) {
             g.removePlayer(player);
             playerManager.removePlayer(player);
+            playerGameMap.remove(player.getUniqueId());
         }
+    }
+
+    public Game getPlayerGame(UUID playerUuid) {
+        String id = playerGameMap.get(playerUuid);
+        if (id == null) return null;
+        return games.get(id);
     }
 }

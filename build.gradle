@@ -20,7 +20,10 @@ dependencies {
     // Paper API for Minecraft 1.20.4
     implementation 'io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT'
 
-    // Optional libraries to add later: Vault, ProtocolLib, SQLite JDBC, etc.
+    // SQLite JDBC for local storage
+    implementation 'org.xerial:sqlite-jdbc:3.42.0.0'
+
+    // Optional libraries to add later: Vault, ProtocolLib, etc.
 }
 
 // Create a jar suitable for Paper plugin

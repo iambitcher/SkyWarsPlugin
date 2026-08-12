@@ -7,19 +7,22 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import ru.iambitcher.skywars.Main;
 import ru.iambitcher.skywars.model.Arena;
+import ru.iambitcher.skywars.model.PlayerProfile;
 import ru.iambitcher.skywars.util.ChestPopulator;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.sql.SQLException;
+import java.util.*;
 
 public class Game {
 
     private final Main plugin;
     private final String id;
     private final String arenaName;
-    private final Set<UUID> players = new HashSet<>();
+
+    // players that joined this game (all participants)
+    private final Set<UUID> players = new LinkedHashSet<>();
+    // alive players during match
+    private final Set<UUID> alivePlayers = new LinkedHashSet<>();
     private GameState state = GameState.WAITING;
 
     private int countdownTaskId = -1;
@@ -45,11 +48,13 @@ public class Game {
 
     public void addPlayer(Player player) {
         players.add(player.getUniqueId());
+        alivePlayers.add(player.getUniqueId());
         // teleport to arena lobby, give lobby items, etc. (TODO)
     }
 
     public void removePlayer(Player player) {
         players.remove(player.getUniqueId());
+        alivePlayers.remove(player.getUniqueId());
         // handle leaving during lobby/game
     }
 
@@ -144,14 +149,75 @@ public class Game {
         // TODO: enable PVP, start in-game timers, handle center chest, etc.
     }
 
-    public void stopGame() {
+    public void handleDeath(Player dead, Player killer) {
+        UUID duuid = dead.getUniqueId();
+        alivePlayers.remove(duuid);
+
+        // Set to spectator
+        plugin.getSpectatorManager().setSpectator(dead);
+
+        // Check for win condition (last player alive)
+        if (alivePlayers.size() == 1) {
+            UUID winnerUuid = alivePlayers.iterator().next();
+            Player winner = Bukkit.getPlayer(winnerUuid);
+            endGame(winner);
+        } else if (alivePlayers.isEmpty()) {
+            // no winners (all died)
+            endGame(null);
+        }
+    }
+
+    private void endGame(Player winner) {
         state = GameState.ENDED;
+        // Cancel countdown if running
         if (countdownTaskId != -1) {
             Bukkit.getScheduler().cancelTask(countdownTaskId);
             countdownTaskId = -1;
         }
-        Bukkit.getServer().broadcastMessage("[SkyWars] Game " + id + " has ended.");
 
-        // TODO: cleanup, return players to hub, save stats
+        if (winner != null) {
+            Bukkit.getServer().broadcastMessage("[SkyWars] " + winner.getName() + " has won the game " + id + "!");
+        } else {
+            Bukkit.getServer().broadcastMessage("[SkyWars] Game " + id + " ended with no winner.");
+        }
+
+        // Update statistics
+        try {
+            // Winner gets a win
+            if (winner != null) {
+                PlayerProfile wp = plugin.getStorage().loadProfile(winner.getUniqueId());
+                wp.incrementWins();
+                wp.setName(winner.getName());
+                plugin.getStorage().saveProfile(wp);
+            }
+
+            // Everyone else gets a loss
+            for (UUID p : players) {
+                if (winner != null && p.equals(winner.getUniqueId())) continue;
+                Player pl = Bukkit.getPlayer(p);
+                String name = (pl != null) ? pl.getName() : "unknown";
+                PlayerProfile pp = plugin.getStorage().loadProfile(p);
+                pp.incrementLosses();
+                pp.setName(name);
+                plugin.getStorage().saveProfile(pp);
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Failed to update player statistics: " + e.getMessage());
+        }
+
+        // TODO: teleport players back to hub or bungee forward
+        // Cleanup: restore spectators to survival and remove from player lists
+        for (UUID uuid : players) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p != null) {
+                if (plugin.getSpectatorManager().isSpectator(p)) {
+                    plugin.getSpectatorManager().removeSpectator(p);
+                }
+                // optionally teleport to lobby
+            }
+        }
+
+        // Optionally, forward players to hub via ProxyManager (if configured)
+        // plugin.getProxyManager().sendPlayerToServer(...)
     }
 }

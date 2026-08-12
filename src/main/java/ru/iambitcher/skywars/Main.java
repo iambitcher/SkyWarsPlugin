@@ -3,12 +3,15 @@ package ru.iambitcher.skywars;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import ru.iambitcher.skywars.command.SkyWarsCommand;
+import ru.iambitcher.skywars.listener.CombatListener;
 import ru.iambitcher.skywars.listener.GameListener;
 import ru.iambitcher.skywars.manager.ArenaManager;
 import ru.iambitcher.skywars.manager.GameManager;
 import ru.iambitcher.skywars.manager.MapManager;
 import ru.iambitcher.skywars.manager.PlayerManager;
 import ru.iambitcher.skywars.manager.ProxyManager;
+import ru.iambitcher.skywars.manager.SpectatorManager;
+import ru.iambitcher.skywars.storage.SQLiteStorage;
 
 public final class Main extends JavaPlugin {
 
@@ -19,6 +22,8 @@ public final class Main extends JavaPlugin {
     private PlayerManager playerManager;
     private ProxyManager proxyManager;
     private MapManager mapManager;
+    private SpectatorManager spectatorManager;
+    private SQLiteStorage storage;
 
     @Override
     public void onEnable() {
@@ -33,6 +38,15 @@ public final class Main extends JavaPlugin {
         this.proxyManager = new ProxyManager(this);
         this.mapManager = new MapManager(this, arenaManager);
         this.mapManager.loadArenasFromConfig();
+        this.spectatorManager = new SpectatorManager(this);
+
+        // Initialize storage
+        try {
+            this.storage = new SQLiteStorage(this);
+        } catch (Exception e) {
+            getLogger().warning("Failed to initialize SQLite storage: " + e.getMessage());
+        }
+
         this.gameManager = new GameManager(this, arenaManager, playerManager, proxyManager);
 
         // Register command
@@ -42,6 +56,7 @@ public final class Main extends JavaPlugin {
 
         // Register listeners
         Bukkit.getPluginManager().registerEvents(new GameListener(this, gameManager), this);
+        Bukkit.getPluginManager().registerEvents(new CombatListener(this, gameManager), this);
 
         getLogger().info("SkyWarsPlugin enabled.");
     }
@@ -70,5 +85,13 @@ public final class Main extends JavaPlugin {
 
     public ProxyManager getProxyManager() {
         return proxyManager;
+    }
+
+    public SpectatorManager getSpectatorManager() {
+        return spectatorManager;
+    }
+
+    public SQLiteStorage getStorage() {
+        return storage;
     }
 }

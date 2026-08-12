@@ -6,6 +6,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import ru.iambitcher.skywars.Main;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 // Manages proxy (BungeeCord / Velocity) related actions such as sending players to other servers.
 public class ProxyManager {
 
