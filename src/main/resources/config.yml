@@ -10,3 +10,21 @@ database:
 chests:
   earlyFill: 2
   lateFill: 4
+
+# Example arena definitions. Add your arenas under 'maps'.
+# Each arena needs a world name and a list of island-spawns in the format: world,x,y,z,yaw,pitch
+maps:
+  example_map:
+    world: example_world
+    island-spawns:
+      - "example_world,100.5,65.0,100.5,0.0,0.0"
+      - "example_world,110.5,65.0,100.5,0.0,0.0"
+      - "example_world,100.5,65.0,110.5,0.0,0.0"
+    center-spawn: "example_world,105.5,65.0,105.5,0.0,0.0"
+
+# Proxy settings
+proxy:
+  bungee:
+    enabled: true
+  velocity:
+    enabled: false

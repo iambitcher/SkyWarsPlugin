@@ -6,6 +6,7 @@ import ru.iambitcher.skywars.command.SkyWarsCommand;
 import ru.iambitcher.skywars.listener.GameListener;
 import ru.iambitcher.skywars.manager.ArenaManager;
 import ru.iambitcher.skywars.manager.GameManager;
+import ru.iambitcher.skywars.manager.MapManager;
 import ru.iambitcher.skywars.manager.PlayerManager;
 import ru.iambitcher.skywars.manager.ProxyManager;
 
@@ -17,6 +18,7 @@ public final class Main extends JavaPlugin {
     private ArenaManager arenaManager;
     private PlayerManager playerManager;
     private ProxyManager proxyManager;
+    private MapManager mapManager;
 
     @Override
     public void onEnable() {
@@ -29,6 +31,8 @@ public final class Main extends JavaPlugin {
         this.arenaManager = new ArenaManager(this);
         this.playerManager = new PlayerManager(this);
         this.proxyManager = new ProxyManager(this);
+        this.mapManager = new MapManager(this, arenaManager);
+        this.mapManager.loadArenasFromConfig();
         this.gameManager = new GameManager(this, arenaManager, playerManager, proxyManager);
 
         // Register command

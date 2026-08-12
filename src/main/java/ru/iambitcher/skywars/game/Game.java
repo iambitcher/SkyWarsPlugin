@@ -1,11 +1,16 @@
 package ru.iambitcher.skywars.game;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import ru.iambitcher.skywars.Main;
+import ru.iambitcher.skywars.model.Arena;
+import ru.iambitcher.skywars.util.ChestPopulator;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -99,7 +104,44 @@ public class Game {
         state = GameState.ACTIVE;
         Bukkit.getServer().broadcastMessage("[SkyWars] Game " + id + " is starting now!");
 
-        // TODO: Teleport players to islands, populate chests, enable PVP, etc.
+        Arena arena = plugin.getArenaManager().getArena(arenaName);
+        if (arena == null) {
+            plugin.getLogger().warning("Cannot start game: arena not found: " + arenaName);
+            stopGame();
+            return;
+        }
+
+        World world = Bukkit.getWorld(arena.getWorldName());
+        if (world == null) {
+            plugin.getLogger().warning("Cannot start game: world not loaded: " + arena.getWorldName());
+            stopGame();
+            return;
+        }
+
+        List<Location> spawns = arena.getIslandSpawns();
+        if (spawns.isEmpty()) {
+            plugin.getLogger().warning("Arena " + arenaName + " has no island spawns configured.");
+            stopGame();
+            return;
+        }
+
+        // Teleport players to islands
+        int i = 0;
+        for (UUID uuid : players) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null) continue;
+            Location spawn = spawns.get(i % spawns.size());
+            if (spawn != null) {
+                p.teleport(spawn);
+            }
+            i++;
+        }
+
+        // Populate chests in arena world (skeleton)
+        ChestPopulator populator = new ChestPopulator(plugin);
+        populator.populateChests(world);
+
+        // TODO: enable PVP, start in-game timers, handle center chest, etc.
     }
 
     public void stopGame() {
