@@ -1,0 +1,33 @@
+plugins {
+    id 'java'
+}
+
+group = 'ru.iambitcher'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    // Paper API for Minecraft 1.20.4
+    implementation 'io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT'
+
+    // Optional libraries to add later: Vault, ProtocolLib, SQLite JDBC, etc.
+}
+
+// Create a jar suitable for Paper plugin
+jar {
+    archiveBaseName = 'SkyWarsPlugin'
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

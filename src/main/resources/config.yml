@@ -1,0 +1,12 @@
+# Default configuration for SkyWarsPlugin (skeleton)
+minPlayers: 2
+maxPlayers: 16
+startTimer: 30
+lobbyWorld: lobby
+mapsPath: maps
+database:
+  type: sqlite
+  file: plugins/SkyWarsPlugin/data.db
+chests:
+  earlyFill: 2
+  lateFill: 4

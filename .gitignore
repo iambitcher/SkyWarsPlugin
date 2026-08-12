@@ -1,0 +1,14 @@
+# Eclipse/IntelliJ
+/.idea/
+*.iml
+
+# Gradle
+.gradle/
+build/
+
+# Java
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db

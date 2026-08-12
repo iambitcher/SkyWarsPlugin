@@ -1,0 +1,10 @@
+name: SkyWarsPlugin
+main: ru.iambitcher.skywars.Main
+version: 0.1.0
+api-version: '1.20'
+authors:
+  - iambitcher
+commands:
+  skywars:
+    description: SkyWars main command
+    usage: /<command> <start|stop|reload>

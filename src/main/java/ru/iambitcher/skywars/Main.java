@@ -1,0 +1,61 @@
+package ru.iambitcher.skywars;
+
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.java.JavaPlugin;
+import ru.iambitcher.skywars.command.SkyWarsCommand;
+import ru.iambitcher.skywars.listener.GameListener;
+import ru.iambitcher.skywars.manager.ArenaManager;
+import ru.iambitcher.skywars.manager.GameManager;
+import ru.iambitcher.skywars.manager.PlayerManager;
+
+public final class Main extends JavaPlugin {
+
+    private static Main instance;
+
+    private GameManager gameManager;
+    private ArenaManager arenaManager;
+    private PlayerManager playerManager;
+
+    @Override
+    public void onEnable() {
+        instance = this;
+        getLogger().info("SkyWarsPlugin enabling...");
+
+        saveDefaultConfig();
+
+        // Initialize managers
+        this.arenaManager = new ArenaManager(this);
+        this.playerManager = new PlayerManager(this);
+        this.gameManager = new GameManager(this, arenaManager, playerManager);
+
+        // Register command
+        this.getCommand("skywars").setExecutor(new SkyWarsCommand(this, gameManager, arenaManager));
+
+        // Register listeners
+        Bukkit.getPluginManager().registerEvents(new GameListener(this, gameManager), this);
+
+        getLogger().info("SkyWarsPlugin enabled.");
+    }
+
+    @Override
+    public void onDisable() {
+        getLogger().info("SkyWarsPlugin disabling...");
+        // TODO: save state, stop games gracefully
+    }
+
+    public static Main getInstance() {
+        return instance;
+    }
+
+    public GameManager getGameManager() {
+        return gameManager;
+    }
+
+    public ArenaManager getArenaManager() {
+        return arenaManager;
+    }
+
+    public PlayerManager getPlayerManager() {
+        return playerManager;
+    }
+}

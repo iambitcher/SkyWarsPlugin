@@ -1,14 +1,21 @@
 # SkyWarsPlugin
 
-Skeleton SkyWars plugin for Paper (MVP) — initial commit.
+Skeleton SkyWars plugin for Paper (MVP).
 
-Defaults chosen:
-- Paper target: 1.20.4
-- Java: 17
-- Build tool: Gradle
-- Database: SQLite (default for MVP)
-- License: MIT
+Branch: feature/skeleton
 
-Branch for development: feature/skeleton
+Build
 
-See the feature/skeleton branch for the plugin skeleton: build file, plugin.yml, main class and basic managers.
+Requirements:
+- Java 17
+- Gradle
+
+Commands:
+- /skywars create <arenaName> - registers a simple arena placeholder
+- /skywars reload - reloads plugin config
+
+To build a jar:
+
+./gradlew build
+
+Put the resulting jar from build/libs/ in your server's plugins/ folder and start the server.
