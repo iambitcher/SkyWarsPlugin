@@ -7,6 +7,7 @@ import ru.iambitcher.skywars.listener.GameListener;
 import ru.iambitcher.skywars.manager.ArenaManager;
 import ru.iambitcher.skywars.manager.GameManager;
 import ru.iambitcher.skywars.manager.PlayerManager;
+import ru.iambitcher.skywars.manager.ProxyManager;
 
 public final class Main extends JavaPlugin {
 
@@ -15,6 +16,7 @@ public final class Main extends JavaPlugin {
     private GameManager gameManager;
     private ArenaManager arenaManager;
     private PlayerManager playerManager;
+    private ProxyManager proxyManager;
 
     @Override
     public void onEnable() {
@@ -26,10 +28,13 @@ public final class Main extends JavaPlugin {
         // Initialize managers
         this.arenaManager = new ArenaManager(this);
         this.playerManager = new PlayerManager(this);
-        this.gameManager = new GameManager(this, arenaManager, playerManager);
+        this.proxyManager = new ProxyManager(this);
+        this.gameManager = new GameManager(this, arenaManager, playerManager, proxyManager);
 
         // Register command
-        this.getCommand("skywars").setExecutor(new SkyWarsCommand(this, gameManager, arenaManager));
+        if (this.getCommand("skywars") != null) {
+            this.getCommand("skywars").setExecutor(new SkyWarsCommand(this, gameManager, arenaManager));
+        }
 
         // Register listeners
         Bukkit.getPluginManager().registerEvents(new GameListener(this, gameManager), this);
@@ -57,5 +62,9 @@ public final class Main extends JavaPlugin {
 
     public PlayerManager getPlayerManager() {
         return playerManager;
+    }
+
+    public ProxyManager getProxyManager() {
+        return proxyManager;
     }
 }

@@ -8,3 +8,8 @@ commands:
   skywars:
     description: SkyWars main command
     usage: /<command> <start|stop|reload>
+
+# Plugin channels for proxy integrations
+channels:
+  - BungeeCord
+  - velocity:main
