@@ -11,6 +11,31 @@ chests:
   earlyFill: 2
   lateFill: 4
 
+# Chest pools: each pool is a list of MATERIAL:amount entries
+chest-pools:
+  default:
+    items:
+      - "STONE:16"
+      - "APPLE:2"
+      - "BREAD:4"
+      - "STONE_SWORD:1"
+  center:
+    items:
+      - "DIAMOND_SWORD:1"
+      - "DIAMOND:3"
+
+#kits configuration
+kits:
+  starter:
+    items:
+      - "STONE_SWORD:1"
+      - "APPLE:4"
+  archer:
+    items:
+      - "BOW:1"
+      - "ARROW:16"
+      - "STONE_SWORD:1"
+
 # Example arena definitions. Add your arenas under 'maps'.
 # Each arena needs a world name and a list of island-spawns in the format: world,x,y,z,yaw,pitch
 maps:

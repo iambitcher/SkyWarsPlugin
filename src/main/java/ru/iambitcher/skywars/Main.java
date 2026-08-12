@@ -5,12 +5,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import ru.iambitcher.skywars.command.SkyWarsCommand;
 import ru.iambitcher.skywars.listener.CombatListener;
 import ru.iambitcher.skywars.listener.GameListener;
-import ru.iambitcher.skywars.manager.ArenaManager;
-import ru.iambitcher.skywars.manager.GameManager;
-import ru.iambitcher.skywars.manager.MapManager;
-import ru.iambitcher.skywars.manager.PlayerManager;
-import ru.iambitcher.skywars.manager.ProxyManager;
-import ru.iambitcher.skywars.manager.SpectatorManager;
+import ru.iambitcher.skywars.manager.*;
 import ru.iambitcher.skywars.storage.SQLiteStorage;
 
 public final class Main extends JavaPlugin {
@@ -24,6 +19,8 @@ public final class Main extends JavaPlugin {
     private MapManager mapManager;
     private SpectatorManager spectatorManager;
     private SQLiteStorage storage;
+    private ChestManager chestManager;
+    private KitManager kitManager;
 
     @Override
     public void onEnable() {
@@ -40,6 +37,9 @@ public final class Main extends JavaPlugin {
         this.mapManager.loadArenasFromConfig();
         this.spectatorManager = new SpectatorManager(this);
 
+        this.chestManager = new ChestManager(this);
+        this.kitManager = new KitManager(this);
+
         // Initialize storage
         try {
             this.storage = new SQLiteStorage(this);
@@ -51,7 +51,7 @@ public final class Main extends JavaPlugin {
 
         // Register command
         if (this.getCommand("skywars") != null) {
-            this.getCommand("skywars").setExecutor(new SkyWarsCommand(this, gameManager, arenaManager));
+            this.getCommand("skywars").setExecutor(new SkyWarsCommand(this, gameManager, arenaManager, chestManager, kitManager));
         }
 
         // Register listeners
@@ -93,5 +93,13 @@ public final class Main extends JavaPlugin {
 
     public SQLiteStorage getStorage() {
         return storage;
+    }
+
+    public ChestManager getChestManager() {
+        return chestManager;
+    }
+
+    public KitManager getKitManager() {
+        return kitManager;
     }
 }
